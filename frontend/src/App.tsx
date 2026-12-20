@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { generateTests, fetchStoryById } from './api'
 import { GenerateRequest, GenerateResponse, TestCase } from './types'
+import ConsultantDashboard from './components/ConsultantDashboard'
 
 function App() {
+  const [activeView, setActiveView] = useState<'generator' | 'dashboard'>('generator')
   const [formData, setFormData] = useState<GenerateRequest>({
     storyTitle: '',
     acceptanceCriteria: '',
@@ -315,6 +317,34 @@ function App() {
         .fetch-btn .btn-spinner { border-color: rgba(0,121,29,0.3); border-top-color: var(--brand-darker); }
         .fetch-hint { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
 
+        .view-switcher {
+          display: flex;
+          justify-content: center;
+          gap: 8px;
+          margin: -18px 0 28px;
+          animation: fadeUp 0.5s ease both;
+        }
+
+        .view-switcher button {
+          border: 1px solid var(--border);
+          border-radius: 999px;
+          padding: 9px 16px;
+          background: var(--surface);
+          color: var(--muted);
+          font: inherit;
+          font-size: 13px;
+          font-weight: 700;
+          cursor: pointer;
+          transition: border-color 0.2s, color 0.2s, background 0.2s;
+        }
+
+        .view-switcher button:hover { border-color: var(--brand-dark); color: var(--brand-darker); }
+        .view-switcher button[aria-pressed="true"] {
+          background: var(--brand-soft);
+          border-color: rgba(0, 200, 83, 0.45);
+          color: var(--brand-darker);
+        }
+
         .btn-spinner {
           width: 16px; height: 16px;
           border: 2px solid rgba(255,255,255,0.5);
@@ -575,6 +605,16 @@ function App() {
           <p className="subtitle">Turn user stories into comprehensive, structured test cases in seconds.</p>
         </div>
 
+        <nav className="view-switcher" aria-label="Application views">
+          <button type="button" aria-pressed={activeView === 'generator'} onClick={() => setActiveView('generator')}>
+            Test Generator
+          </button>
+          <button type="button" aria-pressed={activeView === 'dashboard'} onClick={() => setActiveView('dashboard')}>
+            Consultant Dashboard
+          </button>
+        </nav>
+
+        {activeView === 'dashboard' ? <ConsultantDashboard /> : (
         <div className="workspace">
           <form onSubmit={handleSubmit} className="form-container">
             <div className="form-group fetch-group">
@@ -808,6 +848,7 @@ function App() {
               )}
             </div>
         </div>
+        )}
       </div>
     </div>
   )
